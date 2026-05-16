@@ -32,3 +32,68 @@ public class Calculator extends JFrame implements ActionListener {
             "1", "2", "3", "-",
             "0", "C", "=", "+"
         };
+
+        for (String label : labels) {
+            JButton button = new JButton(label);
+            button.setFont(new Font("Monospaced", Font.BOLD, 20));
+            button.addActionListener(this);
+            buttonPanel.add(button);
+        }
+ 
+        add(buttonPanel, BorderLayout.CENTER);
+        setVisible(true);
+    }
+ 
+    public void actionPerformed(ActionEvent e) {
+        String cmd = e.getActionCommand();
+ 
+        if (cmd.matches("[0-9]")) {
+            if (newInput) {
+                currentInput = cmd;
+                newInput = false;
+            } else {
+                currentInput += cmd;
+            }
+            display.setText(currentInput);
+        } else if (cmd.equals("C")) {
+            currentInput = "";
+            firstNumber = 0;
+            operator = "";
+            newInput = true;
+            display.setText("0");
+        } else if (cmd.equals("=")) {
+            if (!operator.isEmpty() && !currentInput.isEmpty()) {
+                double secondNumber = Double.parseDouble(currentInput);
+                double result = 0;
+                switch (operator) {
+                    case "+": result = firstNumber + secondNumber; break;
+                    case "-": result = firstNumber - secondNumber; break;
+                    case "*": result = firstNumber * secondNumber; break;
+                    case "/":
+                        if (secondNumber != 0) result = firstNumber / secondNumber;
+                        else { display.setText("Error"); return; }
+                        break;
+                }
+                if (result == (long) result) {
+                    display.setText(String.valueOf((long) result));
+                } else {
+                    display.setText(String.valueOf(result));
+                }
+                currentInput = String.valueOf(result);
+                operator = "";
+                newInput = true;
+            }
+        } else {
+            if (!currentInput.isEmpty()) {
+                firstNumber = Double.parseDouble(currentInput);
+            }
+            operator = cmd;
+            newInput = true;
+        }
+    }
+ 
+    public static void main(String[] args) {
+        new Calculator();
+    }
+}
+ 
